@@ -18,7 +18,7 @@
   --bg:#FAFAFA; --surface:#FFFFFF; --surface-2:#F4F4F5; --line:#E4E4E7;
   --text:#09090B; --text-2:#52525B; --text-3:#71717A;
   --brand:#18181B; --brand-soft:#F4F4F5; --on-brand:#FFFFFF;
-  --up:#D92D20; --up-soft:#FEF3F2; --down:#1D5FD6; --down-soft:#EFF4FF;
+  --up:#D92D20; --up-soft:#FEF3F2; --down:#1D5FD6; --need:#4A8DFF; --down-soft:#EFF4FF;
   --div:var(--text); --div-soft:var(--surface-2); --over:#E8590C;
   --shadow:none; --radius:18px; --radius-sm:12px;
 }
@@ -27,7 +27,7 @@
     --bg:#09090B; --surface:#141416; --surface-2:#1F1F23; --line:#27272A;
     --text:#FAFAFA; --text-2:#A1A1AA; --text-3:#8B8B94;
     --brand:#FAFAFA; --brand-soft:#1F1F23; --on-brand:#09090B;
-    --up:#F0544F; --up-soft:#2A1414; --down:#5B8DEF; --down-soft:#131C2E;
+    --up:#F0544F; --up-soft:#2A1414; --down:#5B8DEF; --need:#7FB0FF; --down-soft:#131C2E;
     --div:var(--text); --div-soft:var(--surface-2); --over:#FF8A3D;
   }
 }
@@ -35,7 +35,7 @@
     --bg:#09090B; --surface:#141416; --surface-2:#1F1F23; --line:#27272A;
     --text:#FAFAFA; --text-2:#A1A1AA; --text-3:#8B8B94;
     --brand:#FAFAFA; --brand-soft:#1F1F23; --on-brand:#09090B;
-    --up:#F0544F; --up-soft:#2A1414; --down:#5B8DEF; --down-soft:#131C2E;
+    --up:#F0544F; --up-soft:#2A1414; --down:#5B8DEF; --need:#7FB0FF; --down-soft:#131C2E;
     --div:var(--text); --div-soft:var(--surface-2); --over:#FF8A3D;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -128,7 +128,7 @@ button.stat:active{filter:brightness(.97)}
 .rb .track .cu{left:0;background:var(--text-3)}
 .rb .track .ov,.rb .track .need{border-top-left-radius:0;border-bottom-left-radius:0}
 .rb .track .ov{background:var(--over)}
-.rb .track .need{background:var(--down)}
+.rb .track .need{background:var(--need)}
 .rb .track .cu.cut{border-top-right-radius:0;border-bottom-right-radius:0}
 .rb .meta b{color:var(--over);font-weight:600}
 .rb .meta{grid-column:1/-1;font-size:12px;color:var(--text-3)}
@@ -565,7 +565,7 @@ function render(){
       <div class="adj num">${h.target?`<em>${h.adj>0?'매수':'매도'}</em>${man(Math.abs(h.adj))}`:'<em>목표 비중 미설정</em>'}</div>
       <div class="track"><i class="tg" style="width:${h.target/max*100}%"></i><i class="cu ${h.w!==h.target?'cut':''}" style="width:${Math.min(h.w,h.target)/max*100}%"></i>${h.w<h.target?`<i class="need" style="left:${h.w/max*100}%;width:${(h.target-h.w)/max*100}%"></i>`:''}${h.w>h.target?`<i class="ov" style="left:${h.target/max*100}%;width:${(h.w-h.target)/max*100}%"></i>`:''}</div>
       <div class="meta num">현재 ${pp(h.w,1)} · 목표 ${pp(h.target,0)}${h.w>h.target?` · <b>${pp(h.w-h.target,1)} 초과</b>`:''}</div></div>`).join('')+
-    `<div class="legend" style="margin-top:12px"><span><b style="display:inline-block;background:var(--text-3);width:12px;height:6px;border-radius:3px"></b>현재 비중</span><span><b style="display:inline-block;background:var(--down);width:12px;height:6px;border-radius:3px"></b>매수 필요</span><span><b style="display:inline-block;background:var(--over);width:12px;height:6px;border-radius:3px"></b>목표 초과</span></div>`;
+    `<div class="legend" style="margin-top:12px"><span><b style="display:inline-block;background:var(--text-3);width:12px;height:6px;border-radius:3px"></b>현재 비중</span><span><b style="display:inline-block;background:var(--need);width:12px;height:6px;border-radius:3px"></b>매수 필요</span><span><b style="display:inline-block;background:var(--over);width:12px;height:6px;border-radius:3px"></b>목표 초과</span></div>`;
   drawTreemap(c);
   const hs=[...c.held].sort((a,b)=>b.val-a.val);
   const selN=st.detail||(innerWidth>=1100&&hs[0]?hs[0].n:'');
