@@ -121,7 +121,6 @@ button.stat:active{filter:brightness(.97)}
 .rb .nm{font-size:14.5px;font-weight:600;word-break:keep-all}
 .rb .adj{font-size:14px;font-weight:650;text-align:right;color:var(--text)}
 .rb .adj em{font-style:normal;font-size:12px;font-weight:600;color:var(--text-3);margin-right:4px}
-.rb .adj em.buy{color:var(--down)}
 .rb .track{grid-column:1/-1;position:relative;height:6px;background:var(--surface-2);border-radius:99px;margin-top:6px}
 .rb .track{background:none}
 .rb .track i{position:absolute;top:0;bottom:0;border-radius:99px}
@@ -563,7 +562,7 @@ function render(){
   divBox.innerHTML=row('올해 받은 배당',won(c.thisYear))+row('최근 12개월',won(c.ttmAll))+row('연 배당률 (원금 기준)',c.buy?pp(c.ttmHeld/c.buy):'-')+((D.int||[]).length?row('예수금 이자 (누적)',won((D.int||[]).reduce((a,x)=>a+x.a,0))):'');
   const max=Math.max(...c.held.map(x=>Math.max(x.w,x.target)),0.01)*1.12;
   rebal.innerHTML=[...c.held].sort((a,b)=>Math.abs(b.adj)-Math.abs(a.adj)).map(h=>`<div class="rb"><div class="nm">${esc(h.n)}</div>
-      <div class="adj num">${h.target?`<em class="${h.adj>0?'buy':''}">${h.adj>0?'매수':'매도'}</em>${man(Math.abs(h.adj))}`:'<em>목표 비중 미설정</em>'}</div>
+      <div class="adj num">${h.target?`<em>${h.adj>0?'매수':'매도'}</em>${man(Math.abs(h.adj))}`:'<em>목표 비중 미설정</em>'}</div>
       <div class="track"><i class="tg" style="width:${h.target/max*100}%"></i><i class="cu ${h.w!==h.target?'cut':''}" style="width:${Math.min(h.w,h.target)/max*100}%"></i>${h.w<h.target?`<i class="need" style="left:${h.w/max*100}%;width:${(h.target-h.w)/max*100}%"></i>`:''}${h.w>h.target?`<i class="ov" style="left:${h.target/max*100}%;width:${(h.w-h.target)/max*100}%"></i>`:''}</div>
       <div class="meta num">현재 ${pp(h.w,1)} · 목표 ${pp(h.target,0)}${h.w>h.target?` · <b>${pp(h.w-h.target,1)} 초과</b>`:''}</div></div>`).join('')+
     `<div class="legend" style="margin-top:12px"><span><b style="display:inline-block;background:var(--text-3);width:12px;height:6px;border-radius:3px"></b>현재 비중</span><span><b style="display:inline-block;background:var(--down);width:12px;height:6px;border-radius:3px"></b>매수 필요</span><span><b style="display:inline-block;background:var(--over);width:12px;height:6px;border-radius:3px"></b>목표 초과</span></div>`;
