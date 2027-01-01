@@ -113,6 +113,7 @@ button.stat:active{filter:brightness(.97)}
 .tile.xs{padding:5px 6px}.tile.xs .tn{font-size:11px;-webkit-line-clamp:1}.tile.xs .tv{font-size:11px;letter-spacing:-.03em}.tile.xs .tr{font-size:10.5px}
 .tile.row{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;padding:2px 8px}.tile.row .tn{font-size:11.5px;-webkit-line-clamp:1}.tile.row .tv{font-size:11.5px}.tile.row .tr{font-size:11px;margin:0 0 0 auto}
 .tile.xxs{justify-content:center;align-items:center;padding:2px;text-align:center}.tile.xxs .tn{font-size:10.5px;-webkit-line-clamp:1}.tile.xxs .tr{font-size:10px}.tile.xxs .tv{font-size:10.5px}
+.tile .tn.two{-webkit-line-clamp:3;white-space:nowrap;line-height:1.25}
 .scale{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12px;color:var(--text-3);flex-wrap:wrap}
 .scale i{display:block;width:96px;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--down),var(--surface-2),var(--up))}
 .scale em{font-style:normal;margin-left:auto}
@@ -638,6 +639,19 @@ function heat(r){
   const k=Math.round(22+Math.min(Math.abs(r)/0.3,1)*70);
   return {bg:`color-mix(in srgb, ${r>0?'var(--up)':'var(--down)'} ${k}%, var(--surface-2))`,on:k>=48};
 }
+// 좁은 칸: 전체 이름을 '운용사 / 종목명' 두 줄로. 그래도 좁으면 영문·한글 사이에서 한 번 더 나눠 세 줄로.
+// 칸에 맞게 글씨를 줄이되 9px 아래로 작아져야 하면 null(줄임 이름 사용)
+const tmCtx=document.createElement('canvas').getContext('2d');
+function fitName(n,width,height){
+  const b=brand(n).trim(), k=core(n); if(!b) return null;
+  tmCtx.font=`650 11px ${getComputedStyle(document.body).fontFamily}`;
+  const m=k.match(/^([A-Z&]{3,})([가-힣].*)$/);
+  for(const ls of [[b,k],...(m&&height>=88?[[b,m[1],m[2]]]:[])]){
+    const fs=Math.min(11,Math.floor(11*width/Math.max(...ls.map(x=>tmCtx.measureText(x).width))*10)/10);
+    if(fs>=9) return {fs,html:ls.map(esc).join('<br>')};
+  }
+  return null;
+}
 function drawTreemap(c=calc()){
   const el=document.getElementById('treemap'); if(!el||!el.offsetParent) return;
   const W=el.clientWidth,H=el.clientHeight; if(!W||!H) return;
@@ -647,11 +661,13 @@ function drawTreemap(c=calc()){
     const t=heat(h.evR), wide=w>=200;
     // 칸 모양별 표시: 큰 칸(full) / 중간(sm) / 작은 칸(xs: 작은 글씨로 금액까지) / 납작한 칸(row: 한 줄) / 아주 작은 칸(xxs)
     const size=w>=150&&hh>=124?'':w>=98&&hh>=74?'sm':w>=56&&hh>=58?'xs':w>=150&&hh>=24?'row':'xxs';
-    const name=esc(size==='xxs'||(size==='xs'&&w<100)?h.ab:size==='xs'||size==='row'?core(h.n):h.n);
+    const two=size==='xs'&&w<100&&hh>=72?fitName(h.n,w-17,hh):null;
+    const name=two?two.html:esc(size==='xxs'||(size==='xs'&&w<100)?h.ab:size==='xs'||size==='row'?core(h.n):h.n);
     const amt=`<span class="tv num">${(size==='xs'&&w<100)||size==='xxs'?man(h.val):won(h.val)}</span>`, rt=`<span class="tr num">${!size&&wide?`${sw(h.ev)} (${pct(h.evR)})`:pct(h.evR,size?1:2)}</span>`;
-    const body=size==='xxs'?`<span class="tn">${name}</span>${hh>=46?amt:''}${rt}`
-      :size==='row'?`<span class="tn">${name}</span>${amt}${rt}`
-      :`<span><span class="tn">${name}</span>${size?'':`<span class="tq num">${h.qty.toLocaleString()}주</span>`}</span><span>${amt}${rt}</span>`;
+    const tn=`<span class="tn${two?' two':''}"${two?` style="font-size:${two.fs}px"`:''}>${name}</span>`;
+    const body=size==='xxs'?`${tn}${hh>=46?amt:''}${rt}`
+      :size==='row'?`${tn}${amt}${rt}`
+      :`<span>${tn}${size?'':`<span class="tq num">${h.qty.toLocaleString()}주</span>`}</span><span>${amt}${rt}</span>`;
     return `<button class="tile ${size} ${t.on?'on':''}" role="listitem" data-stock="${esc(h.n)}" aria-label="${esc(h.n)} ${h.qty}주 평가금액 ${won(h.val)} 수익률 ${pct(h.evR)}"
       style="left:${x/W*100}%;top:${y/H*100}%;width:${w/W*100}%;height:${hh/H*100}%;background:${t.bg}">${body}</button>`}).join('');
 }
